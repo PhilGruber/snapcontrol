@@ -46,12 +46,12 @@ Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast serv
 | `snapcontrol stream property <id> <property> <jsonValue>` | Set a stream property (alias: `setproperty`) |
 
 ## Installation
-### Download .deb packages (Version 0.5.1)
+### Download .deb packages (Version 0.6.0)
 
-* [amd64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.5.1_amd64.deb)
-* [arm64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.5.1_arm64.deb)
-* [armhf](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.5.1_armhf.deb)
-* [i386](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.5.1_i386.deb)
+* [amd64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_amd64.deb)
+* [arm64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_arm64.deb)
+* [armhf](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_armhf.deb)
+* [i386](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_i386.deb)
 
 ### Installation via apt (Ubuntu/Debian/Raspberry Pi OS/etc)
 
