@@ -3,6 +3,16 @@
 Snapcontrol is a little CLI tool to control snapserver. It aims to be a full implementation of the snapcast API.
 
 ## Usage
+
+```sh
+snapcontrol --help
+snapcontrol --version
+snapcontrol --host 192.168.1.20 --port 1705 server status
+```
+
+`--host` accepts a hostname or IP address and overrides `SNAPCONTROL_HOSTNAME`.
+`--port` sets the TCP control port.
+
 Note: `<id>` for clients and groups can be found in the output of `server status`
 
 Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast server. Defaults to `127.0.0.1`.

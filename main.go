@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/url"
 	"os"
@@ -17,35 +18,60 @@ func main() {
 		}
 	}()
 
-	if len(os.Args) > 1 && os.Args[1] == "help" {
+	hostname := os.Getenv("SNAPCONTROL_HOSTNAME")
+	if hostname == "" {
+		hostname = "127.0.0.1"
+	}
+
+	flags := flag.NewFlagSet("snapcontrol", flag.ContinueOnError)
+	host := flags.String("host", hostname, "Snapserver hostname or IP")
+	port := flags.Int("port", 1705, "Snapserver TCP control port")
+	showHelp := flags.Bool("help", false, "show command usage")
+	showVersion := flags.Bool("version", false, "show the snapcontrol CLI version")
+	flags.Usage = func() {
+		fmt.Fprintln(flags.Output(), usage)
+		fmt.Fprintln(flags.Output(), "Use 'snapcontrol --help' for more information")
+	}
+	if err := flags.Parse(os.Args[1:]); err != nil {
+		return
+	}
+
+	args := flags.Args()
+	if *showHelp || (len(args) > 0 && args[0] == "help") {
 		printHelp()
 		success = true
 		return
 	}
-
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: snapcontrol <client|group|server> <command> [args]")
-		fmt.Println("Use 'snapcontrol help' for more information")
+	if *showVersion || (len(args) > 0 && strings.EqualFold(args[0], "version")) {
+		fmt.Println("snapcontrol version " + AppVersion)
+		success = true
+		return
+	}
+	if len(args) == 0 {
+		fmt.Println(usage)
+		fmt.Println("Use 'snapcontrol --help' for more information")
+		return
+	}
+	if strings.TrimSpace(*host) == "" {
+		fmt.Fprintln(os.Stderr, "--host must be a hostname or IP address")
+		return
+	}
+	if *port < 1 || *port > 65535 {
+		fmt.Fprintln(os.Stderr, "--port must be between 1 and 65535")
 		return
 	}
 
-	subsystem := strings.ToLower(os.Args[1])
-
-	hostname := "127.0.0.1"
-	if os.Getenv("SNAPCONTROL_HOSTNAME") != "" {
-		hostname = os.Getenv("SNAPCONTROL_HOSTNAME")
-	}
-
-	client := newRpcClient(hostname, 1705, false)
+	subsystem := strings.ToLower(args[0])
+	client := newRpcClient(*host, *port, false)
 
 	switch subsystem {
 	case "client":
-		if len(os.Args) < 4 {
+		if len(args) < 3 {
 			fmt.Println("Usage: snapcontrol client <status|volume|name|latency> <clientId> [<value>]")
 			return
 		}
-		command := strings.ToLower(os.Args[2])
-		clientId := os.Args[3]
+		command := strings.ToLower(args[1])
+		clientId := args[2]
 		switch command {
 		case "status":
 			cl, err := client.ClientGetStatus(clientId)
@@ -55,11 +81,11 @@ func main() {
 			}
 			fmt.Printf("Client %s: %s. Volume: %d%%\n", cl.Id, cl.Config.Name, cl.Config.Volume.Percent)
 		case "volume":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol client volume <clientId> <volume>")
 				return
 			}
-			volumeStr := os.Args[4]
+			volumeStr := args[3]
 			if volumeStr == "" {
 				fmt.Println("Invalid volume value: empty value")
 				return
@@ -92,21 +118,21 @@ func main() {
 				return
 			}
 		case "name":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol client name <clientId> <name>")
 				return
 			}
-			name := os.Args[4]
+			name := args[3]
 			err := client.ClientSetName(clientId, name)
 			if !printOrError(fmt.Sprintf("Name set to %s\n", name), err) {
 				return
 			}
 		case "latency":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol client latency <clientId> <latency>")
 				return
 			}
-			latency, err := strconv.Atoi(os.Args[4])
+			latency, err := strconv.Atoi(args[3])
 			if err != nil {
 				fmt.Println("Invalid latency value:", err)
 				return
@@ -120,12 +146,12 @@ func main() {
 			return
 		}
 	case "group":
-		if len(os.Args) < 4 {
+		if len(args) < 3 {
 			fmt.Println("Usage: snapcontrol group <status|mute|stream|clients|name> <groupId>")
 			return
 		}
-		command := strings.ToLower(os.Args[2])
-		groupId := os.Args[3]
+		command := strings.ToLower(args[1])
+		groupId := args[2]
 		switch command {
 		case "status":
 			group, err := client.GroupGetStatus(groupId)
@@ -138,11 +164,11 @@ func main() {
 				fmt.Printf("\t%-36s %-16s %-16s %5d%% %8dms\n", client.Id, client.Config.Name, client.Host.Name, client.Config.Volume.Percent, client.Config.Latency)
 			}
 		case "mute":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol group mute <groupId> <true|false>")
 				return
 			}
-			mute, err := strconv.ParseBool(os.Args[4])
+			mute, err := strconv.ParseBool(args[3])
 			if err != nil {
 				fmt.Println("Mute must be true or false")
 				return
@@ -152,29 +178,29 @@ func main() {
 				return
 			}
 		case "clients":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol group clients <groupId> <clientId|name>...")
 				return
 			}
-			_, err := client.SetGroupClients(groupId, os.Args[4:])
+			_, err := client.SetGroupClients(groupId, args[3:])
 			if !printOrError("Group clients set", err) {
 				return
 			}
 		case "stream":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol group stream <groupId> <streamId>")
 				return
 			}
-			err := client.SetGroupStream(groupId, os.Args[4])
+			err := client.SetGroupStream(groupId, args[3])
 			if !printOrError("Group stream set", err) {
 				return
 			}
 		case "name":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol group name <groupId> <name>")
 				return
 			}
-			err := client.SetGroupName(groupId, os.Args[4])
+			err := client.SetGroupName(groupId, args[3])
 			if !printOrError("Name set", err) {
 				return
 			}
@@ -183,11 +209,11 @@ func main() {
 			return
 		}
 	case "server":
-		if len(os.Args) < 3 {
+		if len(args) < 2 {
 			fmt.Println("Usage: snapcontrol server <status|version|deleteclient> [args]")
 			return
 		}
-		command := strings.ToLower(os.Args[2])
+		command := strings.ToLower(args[1])
 		switch command {
 		case "status":
 			svr, err := client.ServerGetStatus()
@@ -217,11 +243,11 @@ func main() {
 			}
 			fmt.Println("Server version: ", version)
 		case "deleteclient":
-			if len(os.Args) < 4 {
+			if len(args) < 3 {
 				fmt.Println("Usage: snapcontrol server deleteclient <clientId>")
 				return
 			}
-			err := client.ServerDeleteClient(os.Args[3])
+			err := client.ServerDeleteClient(args[2])
 			if !printOrError("Client deleted", err) {
 				return
 			}
@@ -230,60 +256,60 @@ func main() {
 			return
 		}
 	case "stream":
-		if len(os.Args) < 3 {
+		if len(args) < 2 {
 			fmt.Println("Usage: snapcontrol stream <add|remove|control|property> [args]")
 			return
 		}
-		command := strings.ToLower(os.Args[2])
+		command := strings.ToLower(args[1])
 		switch command {
 		case "add", "addstream":
-			if len(os.Args) < 4 {
+			if len(args) < 3 {
 				fmt.Println("Usage: snapcontrol stream add <streamUri>")
 				return
 			}
-			streamURI, err := url.Parse(os.Args[3])
+			streamURI, err := url.Parse(args[2])
 			if err != nil || streamURI.Scheme == "" {
 				fmt.Println("Invalid stream URI: a URI with a scheme is required")
 				return
 			}
-			id, err := client.StreamAdd(os.Args[3])
+			id, err := client.StreamAdd(args[2])
 			if !printOrError(fmt.Sprintf("Stream added: %s", id), err) {
 				return
 			}
 		case "remove", "removestream":
-			if len(os.Args) < 4 {
+			if len(args) < 3 {
 				fmt.Println("Usage: snapcontrol stream remove <streamId>")
 				return
 			}
-			id, err := client.StreamRemove(os.Args[3])
+			id, err := client.StreamRemove(args[2])
 			if !printOrError(fmt.Sprintf("Stream removed: %s", id), err) {
 				return
 			}
 		case "control":
-			if len(os.Args) < 5 {
+			if len(args) < 4 {
 				fmt.Println("Usage: snapcontrol stream control <streamId> <command> [key=value ...]")
 				return
 			}
-			params, err := parseParameters(os.Args[5:])
+			params, err := parseParameters(args[4:])
 			if err != nil {
 				fmt.Println("Invalid control parameter:", err)
 				return
 			}
-			err = client.StreamControl(os.Args[3], os.Args[4], params)
+			err = client.StreamControl(args[2], args[3], params)
 			if !printOrError("Stream command sent", err) {
 				return
 			}
 		case "property", "setproperty":
-			if len(os.Args) < 6 {
+			if len(args) < 5 {
 				fmt.Println("Usage: snapcontrol stream property <streamId> <property> <jsonValue>")
 				return
 			}
-			value, err := parseRequiredJSONValue(os.Args[5])
+			value, err := parseRequiredJSONValue(args[4])
 			if err != nil {
 				fmt.Println("Invalid property value:", err)
 				return
 			}
-			err = client.StreamSetProperty(os.Args[3], os.Args[4], value)
+			err = client.StreamSetProperty(args[2], args[3], value)
 			if !printOrError("Stream property set", err) {
 				return
 			}
@@ -291,11 +317,9 @@ func main() {
 			fmt.Println("Usage: snapcontrol stream <add|remove|control|property> [args]")
 			return
 		}
-	case "version":
-		fmt.Println("snapcontrol version " + AppVersion)
 	default:
-		fmt.Println("Usage: snapcontrol <client|group|server|stream> <command> [args]")
-		fmt.Println("Use 'snapcontrol help' for more information")
+		fmt.Println(usage)
+		fmt.Println("Use 'snapcontrol --help' for more information")
 		return
 	}
 	success = true
@@ -339,8 +363,16 @@ func printOrError(msg string, err error) bool {
 	}
 }
 
+const usage = "Usage: snapcontrol [options] <client|group|server|stream> <command> [args]"
+
 func printHelp() {
-	fmt.Println("Usage: snapcontrol <client|group|server|stream> <command> [args]")
+	fmt.Println(usage)
+	fmt.Println()
+	fmt.Println("Options (before the command):")
+	fmt.Println("  --help          Show command usage")
+	fmt.Println("  --version       Show the snapcontrol CLI version")
+	fmt.Println("  --host HOST     Snapserver hostname or IP (defaults to SNAPCONTROL_HOSTNAME or 127.0.0.1)")
+	fmt.Println("  --port PORT     Snapserver TCP control port (default 1705)")
 	fmt.Println()
 	fmt.Println("Commands:")
 	fmt.Println("client status <id>")

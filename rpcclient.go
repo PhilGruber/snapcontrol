@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"strconv"
 	"time"
 )
 
@@ -317,7 +318,7 @@ func (c *rpcClient) StreamRemove(id string) (string, error) {
 
 func (c *rpcClient) sendRequest(request request) (*response, error) {
 	c.log(fmt.Sprintf("Connecting to %s:%d\n", c.url, c.port))
-	address := fmt.Sprintf("%s:%d", c.url, c.port)
+	address := net.JoinHostPort(c.url, strconv.Itoa(c.port))
 	conn, err := net.DialTimeout("tcp", address, 5*time.Second)
 	if err != nil {
 		return nil, fmt.Errorf("connect to Snapcast at %s: %w", address, err)
