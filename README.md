@@ -41,13 +41,11 @@ Note: `<id>` for clients and groups can be found in the output of `server status
 Debian packages for all of the above architectures are available on the repository at deb.flupps.net
 
 ```
-curl -fsSL 'https://keys.openpgp.org/vks/v1/by-fingerprint/1598441F4B29380CB9157AD194A4133A4229D851' \
-  | gpg --dearmor \
-  | sudo tee /usr/share/keyrings/flupps-archive-keyring.gpg >/dev/null
-echo 'deb [signed-by=/usr/share/keyrings/flupps-archive-keyring.gpg] https://deb.flupps.net stable main' \
-  | sudo tee /etc/apt/sources.list.d/flupps.list
-apt update
-apt install snapcontrol
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://deb.flupps.net/flupps-archive-keyring.gpg \
+    -o /etc/apt/keyrings/flupps-archive-keyring.gpg
+sudo apt update
+sudo apt install snapcontrol
 ```
 
 ### Building snapcontrol
