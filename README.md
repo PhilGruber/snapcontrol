@@ -2,16 +2,48 @@
 
 Snapcontrol is a little CLI tool to control snapserver. It aims to be a full implementation of the snapcast API.
 
+## Installation
+### Download .deb packages (Version 0.6.0)
+
+* [amd64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_amd64.deb)
+* [arm64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_arm64.deb)
+* [armhf](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_armhf.deb)
+* [i386](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_i386.deb)
+
+Run `dpkg --print-architecture` to find your architecture.
+
+To install:
+`sudo apt install ./snapcontrol_0.6.0_arm64.deb`
+
+### Installation via apt (Ubuntu/Debian/Raspberry Pi OS/etc)
+
+Debian packages for all of the above architectures are available on the repository at deb.flupps.net
+
+```
+# set up repository
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://deb.flupps.net/flupps-archive-keyring.gpg \
+    -o /etc/apt/keyrings/flupps-archive-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/flupps-archive-keyring.gpg] https://deb.flupps.net stable main' \
+  | sudo tee /etc/apt/sources.list.d/flupps.list
+
+# install the application
+sudo apt update
+sudo apt install snapcontrol
+```
+
 ## Usage
 
 ```sh
 snapcontrol --help
 snapcontrol --version
+snapcontrol server status
 snapcontrol --host 192.168.1.20 --port 1705 server status
 ```
 
+You can use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast server. Defaults to `127.0.0.1`.
+
 `--host` accepts a hostname or IP address and overrides `SNAPCONTROL_HOSTNAME`.
-`--port` sets the TCP control port.
 
 Use `server status --json` to get group, client, and stream IDs in scripts.
 The JSON object includes `groups`, `streams`, and `server` details.
@@ -20,7 +52,6 @@ The JSON object includes `groups`, `streams`, and `server` details.
 snapcontrol server status --json | jq -r '.groups[].id'
 ```
 
-Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast server. Defaults to `127.0.0.1`.
 
 ### Commands:
 
@@ -44,26 +75,6 @@ Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast serv
 | `snapcontrol stream remove <id>`                      | Remove a stream (alias: `removestream`) |
 | `snapcontrol stream control <id> <command> [key=value ...]` | Control a stream           |
 | `snapcontrol stream property <id> <property> <jsonValue>` | Set a stream property (alias: `setproperty`) |
-
-## Installation
-### Download .deb packages (Version 0.6.0)
-
-* [amd64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_amd64.deb)
-* [arm64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_arm64.deb)
-* [armhf](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_armhf.deb)
-* [i386](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_i386.deb)
-
-### Installation via apt (Ubuntu/Debian/Raspberry Pi OS/etc)
-
-Debian packages for all of the above architectures are available on the repository at deb.flupps.net
-
-```
-sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSL https://deb.flupps.net/flupps-archive-keyring.gpg \
-    -o /etc/apt/keyrings/flupps-archive-keyring.gpg
-sudo apt update
-sudo apt install snapcontrol
-```
 
 ### Building snapcontrol
 ```aiignore
