@@ -5,6 +5,8 @@ Snapcontrol is a little CLI tool to control snapserver. It aims to be a full imp
 ## Usage
 Note: `<id>` for clients and groups can be found in the output of `server status`
 
+Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast server. Defaults to `127.0.0.1`.
+
 ### Commands:
 
 | Command                                               | Description                      |
