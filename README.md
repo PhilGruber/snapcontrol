@@ -5,10 +5,10 @@ Snapcontrol is a little CLI tool to control snapserver. It aims to be a full imp
 ## Installation
 ### Download .deb packages (Version 0.6.0)
 
-* [amd64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_amd64.deb)
-* [arm64](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_arm64.deb)
-* [armhf](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_armhf.deb)
-* [i386](http://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_i386.deb)
+* [amd64](https://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_amd64.deb)
+* [arm64](https://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_arm64.deb)
+* [armhf](https://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_armhf.deb)
+* [i386](https://deb.flupps.net/pool/main/s/snapcontrol/snapcontrol_0.6.0_i386.deb)
 
 Run `dpkg --print-architecture` to find your architecture.
 
