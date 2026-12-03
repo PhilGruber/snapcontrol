@@ -13,7 +13,12 @@ snapcontrol --host 192.168.1.20 --port 1705 server status
 `--host` accepts a hostname or IP address and overrides `SNAPCONTROL_HOSTNAME`.
 `--port` sets the TCP control port.
 
-Note: `<id>` for clients and groups can be found in the output of `server status`
+Use `server status --json` to get group, client, and stream IDs in scripts.
+The JSON object includes `groups`, `streams`, and `server` details.
+
+```sh
+snapcontrol server status --json | jq -r '.groups[].id'
+```
 
 Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast server. Defaults to `127.0.0.1`.
 
@@ -32,7 +37,7 @@ Use `export SNAPCONTROL_HOSTNAME=<ip or hostname>` to specify your snapcast serv
 | `snapcontrol group stream <id> <streamId>`            | Assign a stream to a group       |
 | `snapcontrol group clients <id> <clientId\|name>...`  | Replace a group's clients         |
 | `snapcontrol group name <id> <name>`                  | Change name of a specific group  |
-| `snapcontrol server status`	                          | Show all groups and clients      |
+| `snapcontrol server status [--json]`                  | Show groups, clients, and streams |
 | `snapcontrol server version`                          | 	Show RPC version of server      |
 | `snapcontrol server deleteclient <id>`                |                                  |
 | `snapcontrol stream add <streamUri>`                  | Add a stream (alias: `addstream`) |

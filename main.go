@@ -218,8 +218,15 @@ func main() {
 		case "status":
 			svr, err := client.ServerGetStatus()
 			if err != nil {
-				printOrError("", err)
+				fmt.Fprintln(os.Stderr, err)
 				return
+			}
+			if len(args) > 2 && args[2] == "--json" {
+				if err := json.NewEncoder(os.Stdout).Encode(svr); err != nil {
+					fmt.Fprintln(os.Stderr, err)
+					return
+				}
+				break
 			}
 			for _, group := range svr.Groups {
 				name := group.Name
@@ -395,8 +402,8 @@ func printHelp() {
 	fmt.Println("\tReplace the clients assigned to a group")
 	fmt.Println("group name <id> <name>")
 	fmt.Println()
-	fmt.Println("server status")
-	fmt.Println("\tShow all groups and clients")
+	fmt.Println("server status [--json]")
+	fmt.Println("\tShow groups, clients, and streams. Use --json for machine-readable output.")
 	fmt.Println("server version")
 	fmt.Println("\tShow RPC version of server")
 	fmt.Println("server deleteclient <id>")
