@@ -229,11 +229,11 @@ func main() {
 				break
 			}
 			for _, group := range svr.Groups {
-				name := group.Name
-				if name == "" {
-					name = group.Id
+				if group.Name == "" {
+					fmt.Printf("Group: %s\n", group.Id)
+				} else {
+					fmt.Printf("Group: %s (ID: %s)\n", group.Name, group.Id)
 				}
-				fmt.Printf("Group: %s\n", name)
 				for _, client := range group.Clients {
 					fmt.Printf("\tClient %-36s %-16s %-16s %5d%% %8dms\n", client.Id, client.Config.Name, client.Host.Name, client.Config.Volume.Percent, client.Config.Latency)
 				}
